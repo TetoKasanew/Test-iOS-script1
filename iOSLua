@@ -1,0 +1,945 @@
+-- iOS 17 Ultra Realistic Home Screen — Dock visibility fix
+-- Dark glass dock, high ZIndex, crisp white vector icons
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("iPhoneEmulator")
+if old then old:Destroy() end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "iPhoneEmulator"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- ============ PHONE BODY ============
+local phoneFrame = Instance.new("Frame")
+phoneFrame.Name = "PhoneFrame"
+phoneFrame.Size = UDim2.new(0, 360, 0, 760)
+phoneFrame.Position = UDim2.new(0.5, -180, 0.5, -380)
+phoneFrame.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
+phoneFrame.BorderSizePixel = 0
+phoneFrame.Parent = screenGui
+
+local phoneCorner = Instance.new("UICorner")
+phoneCorner.CornerRadius = UDim.new(0, 52)
+phoneCorner.Parent = phoneFrame
+
+local phoneStroke = Instance.new("UIStroke")
+phoneStroke.Color = Color3.fromRGB(70, 70, 72)
+phoneStroke.Thickness = 3
+phoneStroke.Parent = phoneFrame
+
+-- Side buttons
+local powerBtn = Instance.new("Frame")
+powerBtn.Size = UDim2.new(0, 3, 0, 70)
+powerBtn.Position = UDim2.new(1, 1, 0, 180)
+powerBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 62)
+powerBtn.BorderSizePixel = 0
+powerBtn.Parent = phoneFrame
+local pbCorner = Instance.new("UICorner")
+pbCorner.CornerRadius = UDim.new(1, 0)
+pbCorner.Parent = powerBtn
+
+local volUp = Instance.new("Frame")
+volUp.Size = UDim2.new(0, 3, 0, 42)
+volUp.Position = UDim2.new(0, -4, 0, 160)
+volUp.BackgroundColor3 = Color3.fromRGB(60, 60, 62)
+volUp.BorderSizePixel = 0
+volUp.Parent = phoneFrame
+local vuCorner = Instance.new("UICorner")
+vuCorner.CornerRadius = UDim.new(1, 0)
+vuCorner.Parent = volUp
+
+local volDown = Instance.new("Frame")
+volDown.Size = UDim2.new(0, 3, 0, 42)
+volDown.Position = UDim2.new(0, -4, 0, 216)
+volDown.BackgroundColor3 = Color3.fromRGB(60, 60, 62)
+volDown.BorderSizePixel = 0
+volDown.Parent = phoneFrame
+local vdCorner = Instance.new("UICorner")
+vdCorner.CornerRadius = UDim.new(1, 0)
+vdCorner.Parent = volDown
+
+-- ============ SCREEN ============
+local screen = Instance.new("CanvasGroup")
+screen.Name = "Screen"
+screen.Size = UDim2.new(1, -12, 1, -12)
+screen.Position = UDim2.new(0, 6, 0, 6)
+screen.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+screen.BorderSizePixel = 0
+screen.Parent = phoneFrame
+
+local screenCorner = Instance.new("UICorner")
+screenCorner.CornerRadius = UDim.new(0, 46)
+screenCorner.Parent = screen
+
+-- Wallpaper
+local bg = Instance.new("Frame")
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+bg.BorderSizePixel = 0
+bg.ZIndex = 1
+bg.Parent = screen
+
+local bgGradient = Instance.new("UIGradient")
+bgGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 168, 100)),
+    ColorSequenceKeypoint.new(0.30, Color3.fromRGB(245, 115, 68)),
+    ColorSequenceKeypoint.new(0.62, Color3.fromRGB(180, 62, 48)),
+    ColorSequenceKeypoint.new(0.85, Color3.fromRGB(100, 28, 32)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 10, 22)),
+})
+bgGradient.Rotation = 90
+bgGradient.Parent = bg
+
+-- Blooms
+local bloom1 = Instance.new("Frame")
+bloom1.Size = UDim2.new(0, 260, 0, 260)
+bloom1.Position = UDim2.new(0, -80, 0, -60)
+bloom1.BackgroundColor3 = Color3.fromRGB(255, 210, 130)
+bloom1.BackgroundTransparency = 0.82
+bloom1.BorderSizePixel = 0
+bloom1.ZIndex = 2
+bloom1.Parent = screen
+local b1c = Instance.new("UICorner")
+b1c.CornerRadius = UDim.new(1, 0)
+b1c.Parent = bloom1
+
+local bloom2 = Instance.new("Frame")
+bloom2.Size = UDim2.new(0, 300, 0, 300)
+bloom2.Position = UDim2.new(1, -180, 1, -200)
+bloom2.BackgroundColor3 = Color3.fromRGB(70, 40, 120)
+bloom2.BackgroundTransparency = 0.86
+bloom2.BorderSizePixel = 0
+bloom2.ZIndex = 2
+bloom2.Parent = screen
+local b2c = Instance.new("UICorner")
+b2c.CornerRadius = UDim.new(1, 0)
+b2c.Parent = bloom2
+
+-- ============ DYNAMIC ISLAND ============
+local island = Instance.new("Frame")
+island.Name = "DynamicIsland"
+island.Size = UDim2.new(0, 96, 0, 30)
+island.Position = UDim2.new(0.5, -48, 0, 11)
+island.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+island.BorderSizePixel = 0
+island.ZIndex = 30
+island.Parent = screen
+
+local islandCorner = Instance.new("UICorner")
+islandCorner.CornerRadius = UDim.new(0, 15)
+islandCorner.Parent = island
+
+local lens = Instance.new("Frame")
+lens.Size = UDim2.new(0, 10, 0, 10)
+lens.Position = UDim2.new(1, -18, 0.5, -5)
+lens.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+lens.BorderSizePixel = 0
+lens.ZIndex = 31
+lens.Parent = island
+local lensCorner = Instance.new("UICorner")
+lensCorner.CornerRadius = UDim.new(1, 0)
+lensCorner.Parent = lens
+
+local lensGlint = Instance.new("Frame")
+lensGlint.Size = UDim2.new(0, 3, 0, 3)
+lensGlint.Position = UDim2.new(0, 1, 0, 1)
+lensGlint.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+lensGlint.BorderSizePixel = 0
+lensGlint.ZIndex = 32
+lensGlint.Parent = lens
+local glintCorner = Instance.new("UICorner")
+glintCorner.CornerRadius = UDim.new(1, 0)
+glintCorner.Parent = lensGlint
+
+-- ============ STATUS BAR ============
+local statusBar = Instance.new("Frame")
+statusBar.Name = "StatusBar"
+statusBar.Size = UDim2.new(1, 0, 0, 44)
+statusBar.BackgroundTransparency = 1
+statusBar.ZIndex = 25
+statusBar.Parent = screen
+
+local timeLabel = Instance.new("TextLabel")
+timeLabel.Name = "TimeLabel"
+timeLabel.Size = UDim2.new(0, 70, 0, 22)
+timeLabel.Position = UDim2.new(0, 34, 0, 15)
+timeLabel.BackgroundTransparency = 1
+timeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+timeLabel.Font = Enum.Font.GothamBold
+timeLabel.TextSize = 16
+timeLabel.TextXAlignment = Enum.TextXAlignment.Left
+timeLabel.ZIndex = 26
+timeLabel.Parent = statusBar
+
+local function updateClock()
+    local t = os.date("*t")
+    timeLabel.Text = string.format("%02d:%02d", t.hour, t.min)
+end
+updateClock()
+task.spawn(function()
+    while screenGui.Parent do
+        updateClock()
+        task.wait(15)
+    end
+end)
+
+local rightBlock = Instance.new("Frame")
+rightBlock.Name = "RightBlock"
+rightBlock.Size = UDim2.new(0, 120, 0, 22)
+rightBlock.Position = UDim2.new(1, -124, 0, 17)
+rightBlock.BackgroundTransparency = 1
+rightBlock.ZIndex = 26
+rightBlock.Parent = statusBar
+
+local signalFrame = Instance.new("Frame")
+signalFrame.Size = UDim2.new(0, 18, 0, 14)
+signalFrame.Position = UDim2.new(0, 0, 0.5, -7)
+signalFrame.BackgroundTransparency = 1
+signalFrame.ZIndex = 27
+signalFrame.Parent = rightBlock
+
+for i = 1, 4 do
+    local bar = Instance.new("Frame")
+    bar.Size = UDim2.new(0, 3, 0, 4 + i * 2)
+    bar.Position = UDim2.new(0, (i - 1) * 5, 1, -(4 + i * 2))
+    bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    bar.BorderSizePixel = 0
+    bar.ZIndex = 28
+    bar.Parent = signalFrame
+    local bc = Instance.new("UICorner")
+    bc.CornerRadius = UDim.new(0, 1)
+    bc.Parent = bar
+end
+
+local fiveG = Instance.new("TextLabel")
+fiveG.Size = UDim2.new(0, 22, 0, 18)
+fiveG.Position = UDim2.new(0, 22, 0.5, -9)
+fiveG.BackgroundTransparency = 1
+fiveG.Text = "5G"
+fiveG.TextColor3 = Color3.fromRGB(255, 255, 255)
+fiveG.Font = Enum.Font.GothamBold
+fiveG.TextSize = 16
+fiveG.TextXAlignment = Enum.TextXAlignment.Left
+fiveG.ZIndex = 27
+fiveG.Parent = rightBlock
+
+local batteryPercentLabel = Instance.new("TextLabel")
+batteryPercentLabel.Name = "BatteryPercent"
+batteryPercentLabel.Size = UDim2.new(0, 40, 0, 18)
+batteryPercentLabel.Position = UDim2.new(0, 42, 0.5, -9)
+batteryPercentLabel.BackgroundTransparency = 1
+batteryPercentLabel.Text = "67%"
+batteryPercentLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+batteryPercentLabel.Font = Enum.Font.GothamBold
+batteryPercentLabel.TextSize = 16
+batteryPercentLabel.TextXAlignment = Enum.TextXAlignment.Right
+batteryPercentLabel.ZIndex = 27
+batteryPercentLabel.Parent = rightBlock
+
+local battery = Instance.new("Frame")
+battery.Size = UDim2.new(0, 24, 0, 12)
+battery.Position = UDim2.new(0, 86, 0.5, -6)
+battery.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+battery.BackgroundTransparency = 0.45
+battery.BorderSizePixel = 0
+battery.ZIndex = 27
+battery.Parent = rightBlock
+
+local batCorner = Instance.new("UICorner")
+batCorner.CornerRadius = UDim.new(0, 4)
+batCorner.Parent = battery
+
+local batFill = Instance.new("Frame")
+batFill.Size = UDim2.new(0, 14, 0, 8)
+batFill.Position = UDim2.new(0, 2, 0, 2)
+batFill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+batFill.BorderSizePixel = 0
+batFill.ZIndex = 28
+batFill.Parent = battery
+
+local batFillCorner = Instance.new("UICorner")
+batFillCorner.CornerRadius = UDim.new(0, 2)
+batFillCorner.Parent = batFill
+
+local batTip = Instance.new("Frame")
+batTip.Size = UDim2.new(0, 2, 0, 4)
+batTip.Position = UDim2.new(1, 1, 0.5, -2)
+batTip.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+batTip.BackgroundTransparency = 0.45
+batTip.BorderSizePixel = 0
+batTip.ZIndex = 27
+batTip.Parent = battery
+
+-- Battery drain
+local START_PERCENT = 67
+local DRAIN_INTERVAL = 180
+local startTime = os.clock()
+
+local function updateBattery()
+    local elapsed = os.clock() - startTime
+    local drained = math.floor(elapsed / DRAIN_INTERVAL)
+    local percent = math.clamp(START_PERCENT - drained, 0, 100)
+
+    batteryPercentLabel.Text = string.format("%d%%", percent)
+
+    local fillWidth = math.floor(8 + (14 - 8) * (percent / 100))
+    if percent == 0 then fillWidth = 0 end
+    batFill.Size = UDim2.new(0, fillWidth, 0, 8)
+
+    if percent <= 20 then
+        batteryPercentLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+        batFill.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+    else
+        batteryPercentLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        batFill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    end
+end
+
+updateBattery()
+task.spawn(function()
+    while screenGui.Parent do
+        updateBattery()
+        task.wait(1)
+    end
+end)
+
+-- ============ WIDGETS ============
+local widgetRow1 = Instance.new("Frame")
+widgetRow1.Size = UDim2.new(0, 316, 0, 150)
+widgetRow1.Position = UDim2.new(0, 16, 0, 58)
+widgetRow1.BackgroundTransparency = 1
+widgetRow1.ZIndex = 10
+widgetRow1.Parent = screen
+
+local weather = Instance.new("Frame")
+weather.Size = UDim2.new(0, 150, 0, 150)
+weather.BackgroundColor3 = Color3.fromRGB(14, 38, 92)
+weather.BorderSizePixel = 0
+weather.ZIndex = 11
+weather.Parent = widgetRow1
+
+local weatherCorner = Instance.new("UICorner")
+weatherCorner.CornerRadius = UDim.new(0, 30)
+weatherCorner.Parent = weather
+
+local wGrad = Instance.new("UIGradient")
+wGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 58, 128)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 18, 52)),
+})
+wGrad.Rotation = 60
+wGrad.Parent = weather
+
+local wCity = Instance.new("TextLabel")
+wCity.Size = UDim2.new(1, -28, 0, 20)
+wCity.Position = UDim2.new(0, 14, 0, 14)
+wCity.BackgroundTransparency = 1
+wCity.Text = "Москва"
+wCity.TextColor3 = Color3.fromRGB(255, 255, 255)
+wCity.Font = Enum.Font.GothamBold
+wCity.TextSize = 15
+wCity.TextXAlignment = Enum.TextXAlignment.Left
+wCity.ZIndex = 12
+wCity.Parent = weather
+
+local wTemp = Instance.new("TextLabel")
+wTemp.Size = UDim2.new(1, -28, 0, 44)
+wTemp.Position = UDim2.new(0, 14, 0, 36)
+wTemp.BackgroundTransparency = 1
+wTemp.Text = "+2°"
+wTemp.TextColor3 = Color3.fromRGB(255, 255, 255)
+wTemp.Font = Enum.Font.GothamBold
+wTemp.TextSize = 40
+wTemp.TextXAlignment = Enum.TextXAlignment.Left
+wTemp.ZIndex = 12
+wTemp.Parent = weather
+
+local cloud = Instance.new("Frame")
+cloud.Size = UDim2.new(0, 24, 0, 12)
+cloud.Position = UDim2.new(0, 16, 0, 92)
+cloud.BackgroundColor3 = Color3.fromRGB(235, 240, 250)
+cloud.BorderSizePixel = 0
+cloud.ZIndex = 12
+cloud.Parent = weather
+local cloudC = Instance.new("UICorner")
+cloudC.CornerRadius = UDim.new(1, 0)
+cloudC.Parent = cloud
+local cloud2 = Instance.new("Frame")
+cloud2.Size = UDim2.new(0, 12, 0, 12)
+cloud2.Position = UDim2.new(0, 20, 0, 86)
+cloud2.BackgroundColor3 = Color3.fromRGB(235, 240, 250)
+cloud2.BorderSizePixel = 0
+cloud2.ZIndex = 12
+cloud2.Parent = weather
+local cloud2C = Instance.new("UICorner")
+cloud2C.CornerRadius = UDim.new(1, 0)
+cloud2C.Parent = cloud2
+
+local wDesc = Instance.new("TextLabel")
+wDesc.Size = UDim2.new(1, -28, 0, 18)
+wDesc.Position = UDim2.new(0, 14, 1, -46)
+wDesc.BackgroundTransparency = 1
+wDesc.Text = "Ясно, ночь"
+wDesc.TextColor3 = Color3.fromRGB(220, 226, 240)
+wDesc.Font = Enum.Font.Gotham
+wDesc.TextSize = 12
+wDesc.TextXAlignment = Enum.TextXAlignment.Left
+wDesc.ZIndex = 12
+wDesc.Parent = weather
+
+local wMinMax = Instance.new("TextLabel")
+wMinMax.Size = UDim2.new(1, -28, 0, 16)
+wMinMax.Position = UDim2.new(0, 14, 1, -26)
+wMinMax.BackgroundTransparency = 1
+wMinMax.Text = "Макс.: 8°, мин.: 1°"
+wMinMax.TextColor3 = Color3.fromRGB(180, 190, 215)
+wMinMax.Font = Enum.Font.Gotham
+wMinMax.TextSize = 10
+wMinMax.TextXAlignment = Enum.TextXAlignment.Left
+wMinMax.ZIndex = 12
+wMinMax.Parent = weather
+
+local photo = Instance.new("Frame")
+photo.Size = UDim2.new(0, 150, 0, 150)
+photo.Position = UDim2.new(0, 166, 0, 0)
+photo.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
+photo.BorderSizePixel = 0
+photo.ZIndex = 11
+photo.Parent = widgetRow1
+
+local photoCorner = Instance.new("UICorner")
+photoCorner.CornerRadius = UDim.new(0, 30)
+photoCorner.Parent = photo
+
+local pGrad = Instance.new("UIGradient")
+pGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(52, 52, 58)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 16)),
+})
+pGrad.Rotation = 90
+pGrad.Parent = photo
+
+local photoScene = Instance.new("Frame")
+photoScene.Size = UDim2.new(0, 110, 0, 70)
+photoScene.Position = UDim2.new(0.5, -55, 0.5, -20)
+photoScene.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+photoScene.BackgroundTransparency = 0.94
+photoScene.BorderSizePixel = 0
+photoScene.ZIndex = 12
+photoScene.Parent = photo
+local psC = Instance.new("UICorner")
+psC.CornerRadius = UDim.new(0, 12)
+psC.Parent = photoScene
+
+local photoTime = Instance.new("TextLabel")
+photoTime.Size = UDim2.new(1, 0, 0, 20)
+photoTime.Position = UDim2.new(0, 0, 0.5, -10)
+photoTime.BackgroundTransparency = 1
+photoTime.Text = "22:39"
+photoTime.TextColor3 = Color3.fromRGB(225, 225, 230)
+photoTime.Font = Enum.Font.GothamMedium
+photoTime.TextSize = 14
+photoTime.ZIndex = 12
+photoTime.Parent = photo
+
+local photoLabel = Instance.new("TextLabel")
+photoLabel.Size = UDim2.new(0, 50, 0, 16)
+photoLabel.Position = UDim2.new(0, 14, 1, -28)
+photoLabel.BackgroundTransparency = 1
+photoLabel.Text = "Фото"
+photoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+photoLabel.Font = Enum.Font.GothamMedium
+photoLabel.TextSize = 12
+photoLabel.TextXAlignment = Enum.TextXAlignment.Left
+photoLabel.ZIndex = 12
+photoLabel.Parent = photo
+
+local widgetRow2 = Instance.new("Frame")
+widgetRow2.Size = UDim2.new(0, 316, 0, 124)
+widgetRow2.Position = UDim2.new(0, 16, 0, 220)
+widgetRow2.BackgroundTransparency = 1
+widgetRow2.ZIndex = 10
+widgetRow2.Parent = screen
+
+local bigWidget = Instance.new("Frame")
+bigWidget.Size = UDim2.new(1, 0, 1, 0)
+bigWidget.BackgroundColor3 = Color3.fromRGB(58, 28, 22)
+bigWidget.BorderSizePixel = 0
+bigWidget.ZIndex = 11
+bigWidget.Parent = widgetRow2
+
+local bigCorner = Instance.new("UICorner")
+bigCorner.CornerRadius = UDim.new(0, 30)
+bigCorner.Parent = bigWidget
+
+local bGrad = Instance.new("UIGradient")
+bGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 36, 26)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 14, 12)),
+})
+bGrad.Rotation = 45
+bGrad.Parent = bigWidget
+
+local calDay = Instance.new("TextLabel")
+calDay.Size = UDim2.new(0, 150, 0, 16)
+calDay.Position = UDim2.new(0, 16, 0, 14)
+calDay.BackgroundTransparency = 1
+calDay.Text = "ВОСКРЕСЕНЬЕ"
+calDay.TextColor3 = Color3.fromRGB(255, 130, 90)
+calDay.Font = Enum.Font.GothamBold
+calDay.TextSize = 10
+calDay.TextXAlignment = Enum.TextXAlignment.Left
+calDay.ZIndex = 12
+calDay.Parent = bigWidget
+
+local calDate = Instance.new("TextLabel")
+calDate.Size = UDim2.new(0, 150, 0, 48)
+calDate.Position = UDim2.new(0, 16, 0, 32)
+calDate.BackgroundTransparency = 1
+calDate.Text = "27"
+calDate.TextColor3 = Color3.fromRGB(255, 255, 255)
+calDate.Font = Enum.Font.GothamBold
+calDate.TextSize = 44
+calDate.TextXAlignment = Enum.TextXAlignment.Left
+calDate.ZIndex = 12
+calDate.Parent = bigWidget
+
+local calMonth = Instance.new("TextLabel")
+calMonth.Size = UDim2.new(0, 150, 0, 18)
+calMonth.Position = UDim2.new(0, 16, 1, -30)
+calMonth.BackgroundTransparency = 1
+calMonth.Text = "декабря 2026"
+calMonth.TextColor3 = Color3.fromRGB(215, 195, 185)
+calMonth.Font = Enum.Font.Gotham
+calMonth.TextSize = 12
+calMonth.TextXAlignment = Enum.TextXAlignment.Left
+calMonth.ZIndex = 12
+calMonth.Parent = bigWidget
+
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(0, 1, 0, 76)
+divider.Position = UDim2.new(0.5, 0, 0.5, -38)
+divider.BackgroundColor3 = Color3.fromRGB(120, 70, 50)
+divider.BackgroundTransparency = 0.5
+divider.BorderSizePixel = 0
+divider.ZIndex = 12
+divider.Parent = bigWidget
+
+local bigClock = Instance.new("TextLabel")
+bigClock.Size = UDim2.new(0, 150, 0, 48)
+bigClock.Position = UDim2.new(0.5, 16, 0, 32)
+bigClock.BackgroundTransparency = 1
+bigClock.Text = "23:41"
+bigClock.TextColor3 = Color3.fromRGB(255, 255, 255)
+bigClock.Font = Enum.Font.GothamBold
+bigClock.TextSize = 40
+bigClock.TextXAlignment = Enum.TextXAlignment.Left
+bigClock.ZIndex = 12
+bigClock.Parent = bigWidget
+
+local clockSub = Instance.new("TextLabel")
+clockSub.Size = UDim2.new(0, 150, 0, 18)
+clockSub.Position = UDim2.new(0.5, 16, 1, -30)
+clockSub.BackgroundTransparency = 1
+clockSub.Text = "время в игре"
+clockSub.TextColor3 = Color3.fromRGB(215, 195, 185)
+clockSub.Font = Enum.Font.Gotham
+clockSub.TextSize = 12
+clockSub.TextXAlignment = Enum.TextXAlignment.Left
+clockSub.ZIndex = 12
+clockSub.Parent = bigWidget
+
+local function updateBigClock()
+    local t = os.date("*t")
+    bigClock.Text = string.format("%02d:%02d", t.hour, t.min)
+end
+updateBigClock()
+task.spawn(function()
+    while screenGui.Parent do
+        updateBigClock()
+        task.wait(15)
+    end
+end)
+
+-- ============ APP GRID ============
+local appGrid = Instance.new("Frame")
+appGrid.Name = "AppGrid"
+appGrid.Size = UDim2.new(0, 316, 0, 196)
+appGrid.Position = UDim2.new(0, 16, 0, 356)
+appGrid.BackgroundTransparency = 1
+appGrid.ZIndex = 10
+appGrid.Parent = screen
+
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.new(0, 70, 0, 90)
+gridLayout.CellPadding = UDim2.new(0, 12, 0, 8)
+gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+gridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+gridLayout.Parent = appGrid
+
+local function addRect(parent, size, pos, color, radius, z)
+    local f = Instance.new("Frame")
+    f.Size = size
+    f.Position = pos
+    f.BackgroundColor3 = color
+    f.BorderSizePixel = 0
+    f.ZIndex = z or 14
+    f.Parent = parent
+    if radius then
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, radius)
+        c.Parent = f
+    end
+    return f
+end
+
+local function makeIcon(parent, order, name, bgColor, buildContent)
+    local holder = Instance.new("Frame")
+    holder.Name = "App_" .. name
+    holder.Size = UDim2.new(0, 70, 0, 90)
+    holder.BackgroundTransparency = 1
+    holder.LayoutOrder = order
+    holder.ZIndex = 11
+    holder.Parent = parent
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 60, 0, 60)
+    btn.Position = UDim2.new(0.5, -30, 0, 0)
+    btn.BackgroundColor3 = bgColor
+    btn.BorderSizePixel = 0
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.ZIndex = 12
+    btn.Parent = holder
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 14)
+    c.Parent = btn
+
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 220, 220)),
+    })
+    grad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.85),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    grad.Rotation = 90
+    grad.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(0, 0, 0)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.85
+    stroke.Parent = btn
+
+    if buildContent then buildContent(btn) end
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 74, 0, 22)
+    label.Position = UDim2.new(0.5, -37, 0, 64)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.GothamMedium
+    label.TextSize = 10
+    label.TextWrapped = true
+    label.TextYAlignment = Enum.TextYAlignment.Top
+    label.ZIndex = 13
+    label.Parent = holder
+
+    btn.MouseButton1Click:Connect(function()
+        local down = TweenService:Create(btn, TweenInfo.new(0.1), {
+            Size = UDim2.new(0, 54, 0, 54),
+            Position = UDim2.new(0.5, -27, 0, 3),
+        })
+        down:Play()
+        down.Completed:Connect(function()
+            local up = TweenService:Create(btn, TweenInfo.new(0.12), {
+                Size = UDim2.new(0, 60, 0, 60),
+                Position = UDim2.new(0.5, -30, 0, 0),
+            })
+            up:Play()
+        end)
+    end)
+
+    return btn
+end
+
+-- 1. Карты
+makeIcon(appGrid, 1, "Карты", Color3.fromRGB(52, 199, 89), function(btn)
+    addRect(btn, UDim2.new(0, 34, 0, 4), UDim2.new(0.5, -17, 0.5, -10), Color3.fromRGB(255, 255, 255), 2, 14)
+    addRect(btn, UDim2.new(0, 4, 0, 30), UDim2.new(0.5, -2, 0.5, -15), Color3.fromRGB(255, 255, 255), 2, 14)
+    addRect(btn, UDim2.new(0, 20, 0, 4), UDim2.new(0.5, -10, 0.5, 10), Color3.fromRGB(255, 255, 255), 2, 14)
+    addRect(btn, UDim2.new(0, 10, 0, 10), UDim2.new(0.5, -5, 0, 14), Color3.fromRGB(255, 59, 48), 5, 15)
+    addRect(btn, UDim2.new(0, 4, 0, 6), UDim2.new(0.5, -2, 0, 22), Color3.fromRGB(255, 59, 48), 1, 15)
+end)
+
+-- 2. Камера
+makeIcon(appGrid, 2, "Камера", Color3.fromRGB(100, 100, 105), function(btn)
+    addRect(btn, UDim2.new(0, 34, 0, 24), UDim2.new(0.5, -17, 0.5, -12), Color3.fromRGB(60, 60, 65), 6, 14)
+    addRect(btn, UDim2.new(0, 16, 0, 16), UDim2.new(0.5, -8, 0.5, -5), Color3.fromRGB(40, 40, 45), 8, 15)
+    addRect(btn, UDim2.new(0, 10, 0, 10), UDim2.new(0.5, -5, 0.5, -2), Color3.fromRGB(20, 20, 25), 5, 16)
+    addRect(btn, UDim2.new(0, 3, 0, 3), UDim2.new(0.5, -3, 0.5, -2), Color3.fromRGB(120, 140, 200), 2, 17)
+    addRect(btn, UDim2.new(0, 6, 0, 4), UDim2.new(0.5, 8, 0, 12), Color3.fromRGB(70, 70, 75), 2, 15)
+end)
+
+-- 3. Фото
+makeIcon(appGrid, 3, "Фото", Color3.fromRGB(255, 255, 255), function(btn)
+    for i = 0, 7 do
+        local angle = (i / 8) * math.pi * 2
+        local px = 30 + math.cos(angle) * 12 - 7
+        local py = 30 + math.sin(angle) * 12 - 7
+        local petalColor = i % 2 == 0 and Color3.fromRGB(255, 149, 0) or Color3.fromRGB(255, 45, 85)
+        if i % 4 == 1 then petalColor = Color3.fromRGB(0, 199, 190) end
+        if i % 4 == 3 then petalColor = Color3.fromRGB(175, 82, 222) end
+        addRect(btn, UDim2.new(0, 12, 0, 12), UDim2.new(0, px, 0, py), petalColor, 6, 14)
+    end
+    addRect(btn, UDim2.new(0, 12, 0, 12), UDim2.new(0.5, -6, 0.5, -6), Color3.fromRGB(255, 255, 255), 6, 16)
+end)
+
+-- 4. Почта
+makeIcon(appGrid, 4, "Почта", Color3.fromRGB(0, 122, 255), function(btn)
+    local env = addRect(btn, UDim2.new(0, 36, 0, 24), UDim2.new(0.5, -18, 0.5, -12), Color3.fromRGB(255, 255, 255), 4, 14)
+    local flap = Instance.new("Frame")
+    flap.Size = UDim2.new(0, 24, 0, 2)
+    flap.Position = UDim2.new(0.5, -12, 0.5, -8)
+    flap.BackgroundColor3 = Color3.fromRGB(0, 122, 255)
+    flap.BorderSizePixel = 0
+    flap.Rotation = 30
+    flap.ZIndex = 15
+    flap.Parent = env
+end)
+
+-- 5. Часы
+makeIcon(appGrid, 5, "Часы", Color3.fromRGB(20, 20, 22), function(btn)
+    addRect(btn, UDim2.new(0, 40, 0, 40), UDim2.new(0.5, -20, 0.5, -20), Color3.fromRGB(255, 255, 255), 20, 14)
+    local hHand = Instance.new("Frame")
+    hHand.Size = UDim2.new(0, 2, 0, 11)
+    hHand.Position = UDim2.new(0.5, -1, 0.5, -11)
+    hHand.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    hHand.BorderSizePixel = 0
+    hHand.ZIndex = 15
+    hHand.Parent = btn
+    local mHand = Instance.new("Frame")
+    mHand.Size = UDim2.new(0, 2, 0, 15)
+    mHand.Position = UDim2.new(0.5, -1, 0.5, -15)
+    mHand.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    mHand.BorderSizePixel = 0
+    mHand.Rotation = 90
+    mHand.ZIndex = 15
+    mHand.Parent = btn
+    addRect(btn, UDim2.new(0, 4, 0, 4), UDim2.new(0.5, -2, 0.5, -2), Color3.fromRGB(255, 59, 48), 2, 16)
+end)
+
+-- 6. Погода
+makeIcon(appGrid, 6, "Погода", Color3.fromRGB(0, 122, 255), function(btn)
+    addRect(btn, UDim2.new(0, 18, 0, 18), UDim2.new(0.5, -16, 0.5, -16), Color3.fromRGB(255, 204, 0), 9, 14)
+    addRect(btn, UDim2.new(0, 24, 0, 12), UDim2.new(0.5, -12, 0.5, 2), Color3.fromRGB(255, 255, 255), 6, 15)
+    addRect(btn, UDim2.new(0, 12, 0, 12), UDim2.new(0.5, -4, 0.5, -2), Color3.fromRGB(255, 255, 255), 6, 15)
+end)
+
+-- 7. Заметки
+makeIcon(appGrid, 7, "Заметки", Color3.fromRGB(255, 204, 0), function(btn)
+    addRect(btn, UDim2.new(0, 36, 0, 36), UDim2.new(0.5, -18, 0.5, -18), Color3.fromRGB(255, 255, 255), 4, 14)
+    addRect(btn, UDim2.new(0, 36, 0, 6), UDim2.new(0.5, -18, 0.5, -18), Color3.fromRGB(255, 204, 0), 2, 15)
+    for i = 0, 3 do
+        addRect(btn, UDim2.new(0, 24, 0, 2), UDim2.new(0.5, -12, 0.5, -4 + i * 6), Color3.fromRGB(200, 200, 200), 1, 15)
+    end
+end)
+
+-- 8. Настройки
+makeIcon(appGrid, 8, "Настройки", Color3.fromRGB(142, 142, 147), function(btn)
+    addRect(btn, UDim2.new(0, 30, 0, 30), UDim2.new(0.5, -15, 0.5, -15), Color3.fromRGB(90, 90, 95), 15, 14)
+    addRect(btn, UDim2.new(0, 16, 0, 16), UDim2.new(0.5, -8, 0.5, -8), Color3.fromRGB(142, 142, 147), 8, 15)
+    addRect(btn, UDim2.new(0, 8, 0, 8), UDim2.new(0.5, -4, 0.5, -4), Color3.fromRGB(90, 90, 95), 4, 16)
+end)
+
+-- Page dots
+local pageDots = Instance.new("Frame")
+pageDots.Size = UDim2.new(0, 60, 0, 10)
+pageDots.Position = UDim2.new(0.5, -30, 1, -118)
+pageDots.BackgroundTransparency = 1
+pageDots.ZIndex = 20
+pageDots.Parent = screen
+
+for i = 1, 2 do
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.new(0, 6, 0, 6)
+    dot.Position = UDim2.new(0, (i - 1) * 12 + 18, 0, 2)
+    dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    dot.BackgroundTransparency = i == 1 and 0.2 or 0.6
+    dot.BorderSizePixel = 0
+    dot.ZIndex = 21
+    dot.Parent = pageDots
+    local dc = Instance.new("UICorner")
+    dc.CornerRadius = UDim.new(1, 0)
+    dc.Parent = dot
+end
+
+-- ============ DOCK (FIXED) ============
+local dock = Instance.new("Frame")
+dock.Name = "Dock"
+dock.Size = UDim2.new(0, 316, 0, 82)
+dock.Position = UDim2.new(0, 16, 1, -98)
+dock.BackgroundColor3 = Color3.fromRGB(30, 18, 18)
+dock.BackgroundTransparency = 0.55
+dock.BorderSizePixel = 0
+dock.ZIndex = 15
+dock.Parent = screen
+
+local dockCorner = Instance.new("UICorner")
+dockCorner.CornerRadius = UDim.new(0, 32)
+dockCorner.Parent = dock
+
+local dockStroke = Instance.new("UIStroke")
+dockStroke.Color = Color3.fromRGB(255, 255, 255)
+dockStroke.Thickness = 1
+dockStroke.Transparency = 0.8
+dockStroke.Parent = dock
+
+-- NO blur overlay — buttons sit directly on dock glass
+
+local dockLayout = Instance.new("UIListLayout")
+dockLayout.FillDirection = Enum.FillDirection.Horizontal
+dockLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+dockLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+dockLayout.Padding = UDim.new(0, 16)
+dockLayout.Parent = dock
+
+local dockApps = {
+    {name = "Телефон", bg = Color3.fromRGB(52, 199, 89), kind = "phone"},
+    {name = "Сообщения", bg = Color3.fromRGB(52, 199, 89), kind = "messages"},
+    {name = "Safari", bg = Color3.fromRGB(0, 122, 255), kind = "safari"},
+    {name = "Музыка", bg = Color3.fromRGB(255, 45, 85), kind = "music"},
+}
+
+for i, app in ipairs(dockApps) do
+    local dockBtn = Instance.new("TextButton")
+    dockBtn.Size = UDim2.new(0, 58, 0, 58)
+    dockBtn.BackgroundColor3 = app.bg
+    dockBtn.BorderSizePixel = 0
+    dockBtn.Text = ""
+    dockBtn.AutoButtonColor = false
+    dockBtn.ZIndex = 20
+    dockBtn.Parent = dock
+
+    local dc = Instance.new("UICorner")
+    dc.CornerRadius = UDim.new(0, 14)
+    dc.Parent = dockBtn
+
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 220, 220)),
+    })
+    grad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.85),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    grad.Rotation = 90
+    grad.Parent = dockBtn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(0, 0, 0)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.85
+    stroke.Parent = dockBtn
+
+    if app.kind == "phone" then
+        -- white circle + green handset
+        addRect(dockBtn, UDim2.new(0, 34, 0, 34), UDim2.new(0.5, -17, 0.5, -17), Color3.fromRGB(255, 255, 255), 17, 22)
+        addRect(dockBtn, UDim2.new(0, 22, 0, 22), UDim2.new(0.5, -11, 0.5, -11), Color3.fromRGB(52, 199, 89), 11, 23)
+        local handset = addRect(dockBtn, UDim2.new(0, 18, 0, 7), UDim2.new(0.5, -9, 0.5, -3), Color3.fromRGB(255, 255, 255), 3, 24)
+        handset.Rotation = 30
+    elseif app.kind == "messages" then
+        addRect(dockBtn, UDim2.new(0, 32, 0, 24), UDim2.new(0.5, -16, 0.5, -14), Color3.fromRGB(255, 255, 255), 12, 22)
+        local tail = addRect(dockBtn, UDim2.new(0, 8, 0, 8), UDim2.new(0.5, -16, 0.5, 4), Color3.fromRGB(255, 255, 255), 2, 22)
+        tail.Rotation = 20
+    elseif app.kind == "safari" then
+        addRect(dockBtn, UDim2.new(0, 36, 0, 36), UDim2.new(0.5, -18, 0.5, -18), Color3.fromRGB(255, 255, 255), 18, 22)
+        addRect(dockBtn, UDim2.new(0, 28, 0, 28), UDim2.new(0.5, -14, 0.5, -14), Color3.fromRGB(0, 122, 255), 14, 23)
+        local needle = addRect(dockBtn, UDim2.new(0, 18, 0, 3), UDim2.new(0.5, -9, 0.5, -1), Color3.fromRGB(255, 59, 48), 1, 24)
+        needle.Rotation = 45
+    elseif app.kind == "music" then
+        addRect(dockBtn, UDim2.new(0, 9, 0, 26), UDim2.new(0.5, -13, 0.5, -13), Color3.fromRGB(255, 255, 255), 3, 22)
+        addRect(dockBtn, UDim2.new(0, 9, 0, 22), UDim2.new(0.5, 4, 0.5, -13), Color3.fromRGB(255, 255, 255), 3, 22)
+        addRect(dockBtn, UDim2.new(0, 28, 0, 7), UDim2.new(0.5, -14, 0.5, -15), Color3.fromRGB(255, 255, 255), 3, 23)
+        addRect(dockBtn, UDim2.new(0, 11, 0, 9), UDim2.new(0.5, -14, 0.5, 7), Color3.fromRGB(255, 255, 255), 4, 23)
+    end
+
+    dockBtn.MouseButton1Click:Connect(function()
+        local down = TweenService:Create(dockBtn, TweenInfo.new(0.1), {
+            Size = UDim2.new(0, 52, 0, 52),
+        })
+        down:Play()
+        down.Completed:Connect(function()
+            local up = TweenService:Create(dockBtn, TweenInfo.new(0.12), {
+                Size = UDim2.new(0, 58, 0, 58),
+            })
+            up:Play()
+        end)
+    end)
+end
+
+-- Home indicator
+local homeBar = Instance.new("Frame")
+homeBar.Size = UDim2.new(0, 130, 0, 5)
+homeBar.Position = UDim2.new(0.5, -65, 1, -14)
+homeBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+homeBar.BackgroundTransparency = 0.25
+homeBar.BorderSizePixel = 0
+homeBar.ZIndex = 40
+homeBar.Parent = screen
+
+local homeBarCorner = Instance.new("UICorner")
+homeBarCorner.CornerRadius = UDim.new(0, 3)
+homeBarCorner.Parent = homeBar
+
+-- Dragging
+local dragging = false
+local dragStart, startPos
+
+phoneFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = phoneFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        phoneFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- Responsive scaling
+local uiScale = Instance.new("UIScale")
+uiScale.Scale = 1
+uiScale.Parent = phoneFrame
+
+local function updateScale()
+    local viewport = workspace.CurrentCamera.ViewportSize
+    local scale = math.min(viewport.X / 420, viewport.Y / 820, 1)
+    uiScale.Scale = scale
+end
+updateScale()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+
+print("Dock visibility fixed. 4080.")
